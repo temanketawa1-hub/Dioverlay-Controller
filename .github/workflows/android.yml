@@ -19,6 +19,8 @@ jobs:
           channel: stable
       # Folder android/ dibuat dari template Flutter; lib/ dan pubspec.yaml dari repo ini tetap dipakai.
       - run: flutter create --project-name dioremote --org id.dioverlay --platforms android .
+      # Template test dari flutter create tidak cocok dengan app ini; dihapus agar analisis bersih.
+      - run: rm -rf test
       - run: flutter pub get
       - name: Analisis (log saja)
         continue-on-error: true
