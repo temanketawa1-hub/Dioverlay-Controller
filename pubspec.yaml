@@ -1,13 +1,14 @@
 name: dioremote
-description: DioRemote - customizable vMix macro controller MVP
+description: DioRemote - Stream Deck style vMix controller
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.2.0+2
 environment:
   sdk: '>=3.3.0 <4.0.0'
 dependencies:
   flutter:
     sdk: flutter
   http: ^1.2.2
+  image_picker: ^1.1.2
   shared_preferences: ^2.3.2
   xml: ^6.5.0
 dev_dependencies:
