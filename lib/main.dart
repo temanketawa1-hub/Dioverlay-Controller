@@ -65,6 +65,8 @@ class _RemoteHomeState extends State<RemoteHome> {
 
   Future<void> _load() async {
     final p=await SharedPreferences.getInstance();
+    ipCtrl.text=p.getString('vmixIp')??ipCtrl.text;
+    portCtrl.text=p.getString('vmixPort')??portCtrl.text;
     final raw=p.getString('buttons');
     if(raw!=null){try{buttons.addAll((jsonDecode(raw) as List).map((e)=>RemoteButton.fromJson(e)));}catch(_){}}
     if(buttons.isEmpty){
@@ -90,12 +92,15 @@ class _RemoteHomeState extends State<RemoteHome> {
   }
   String get base=>'http://${ipCtrl.text.trim()}:${portCtrl.text.trim()}';
   Future<String> _get(String path) async {
-    final r=await client.get(Uri.parse('$base$path')).timeout(const Duration(seconds:3));
+    final r=await client.get(Uri.parse('$base$path')).timeout(const Duration(seconds:5));
     if(r.statusCode!=200) throw Exception('HTTP ${r.statusCode}');
     return r.body;
   }
   Future<void> connect() async {
     setState(()=>busy=true);
+    final sp=await SharedPreferences.getInstance();
+    await sp.setString('vmixIp',ipCtrl.text.trim());
+    await sp.setString('vmixPort',portCtrl.text.trim());
     try{
       final body=await _get('/api/');
       final doc=XmlDocument.parse(body);
@@ -103,7 +108,7 @@ class _RemoteHomeState extends State<RemoteHome> {
       final a=_firstText(doc,'active')??'—';
       setState((){connected=true;status='Connected';preview=p;program=a;});
       poller?.cancel(); poller=Timer.periodic(const Duration(seconds:2),(_)=>refresh());
-    }catch(e){setState(() { connected=false; status='Connection failed: $e'; });}
+    }catch(e){setState(() { connected=false; status='Gagal menghubungi $base. Cek IP PC, port ($e)'; });}
     finally{if(mounted)setState(()=>busy=false);}
   }
   Future<void> refresh() async {
